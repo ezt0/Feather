@@ -96,6 +96,10 @@ extension Storage {
 		let read = CertificateReader(url)
 		return read.decoded
 	}
+
+	func isEnterpriseCertificate(_ cert: CertificatePair) -> Bool {
+		getProvisionFileDecoded(for: cert)?.ProvisionsAllDevices == true
+	}
 	
 	func getUuidDirectory(for cert: CertificatePair) -> URL? {
 		guard let uuid = cert.uuid else {

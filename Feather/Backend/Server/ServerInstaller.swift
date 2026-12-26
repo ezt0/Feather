@@ -100,12 +100,4 @@ class ServerInstaller: Identifiable, ObservableObject {
 			self.viewModel.status = newStatus
 		}
 	}
-		
-	func getServerMethod() -> Int {
-		UserDefaults.standard.integer(forKey: "Feather.serverMethod")
-	}
-	
-	func getIPFix() -> Bool {
-		UserDefaults.standard.bool(forKey: "Feather.ipFix")
-	}
 }

@@ -1,5 +1,5 @@
 //
-//  Server+TLS.swift
+//  Server+HTTP.swift
 //  feather
 //
 //  Created by samara on 22.08.2024.
@@ -8,12 +8,9 @@
 //
 
 import Foundation
-import NIOSSL
-import NIOTLS
 import Vapor
-import SystemConfiguration.CaptiveNetwork
 
-// MARK: - Class extension: TLS/Setup
+// MARK: - Class extension: Local HTTP setup
 extension ServerInstaller {
 	// MARK: Setup
 	static let env: Environment = {
@@ -26,13 +23,7 @@ extension ServerInstaller {
 		let app = Application(Self.env)
 		app.threadPool = .init(numberOfThreads: 1)
 		
-		if getServerMethod() != 1 {
-			if let tls = try tls() {
-				app.http.server.configuration.tlsConfiguration = tls
-			}
-		}
-		
-		app.http.server.configuration.hostname = sni()
+		app.http.server.configuration.hostname = localAddress()
 		app.http.server.configuration.tcpNoDelay = true
 		app.http.server.configuration.address = .hostname("0.0.0.0", port: port)
 		app.http.server.configuration.port = port
@@ -43,64 +34,12 @@ extension ServerInstaller {
 	}
 	
 	// MARK: Files/IP
-	func sni() -> String {
-		let localhost = "127.0.0.1"
-		
-		if getServerMethod() == 1 {
-			return !self.getIPFix()
-				? (Self.getLocalAddress() ?? localhost)
-				: localhost
-		} else {
-			return readCommonName() ?? localhost
-		}
-	}
-	
-	func tls() throws -> TLSConfiguration? {
-		guard
-			let crt = Self.getUrl("server", ext: "crt"),
-			let pem = Self.getUrl("server", ext: "pem")
-		else {
-			return nil
-		}
-		
-		return try TLSConfiguration.makeServerConfiguration(
-			certificateChain: NIOSSLCertificate.fromPEMFile(crt.path).map {
-				NIOSSLCertificateSource.certificate($0)
-			},
-			privateKey: .privateKey(
-				try NIOSSLPrivateKey(file: pem.path, format: .pem)
-			)
-		)
-	}
-	
-	func readCommonName() -> String? {
-		guard let url = Self.getUrl("commonName", ext: "txt") else {
-			return nil
-		}
-		
-		return try? String(contentsOf: url, encoding: .utf8)
-			.trimmingCharacters(in: .whitespacesAndNewlines)
+	func localAddress() -> String {
+		Self.getLocalAddress() ?? "127.0.0.1"
 	}
 }
 
 extension ServerInstaller {
-	static func getUrl(_ name: String, ext: String) -> URL? {
-		let fileManager = FileManager.default
-		
-		let documentsURL = URL.documentsDirectory.appendingPathComponent("\(name).\(ext)")
-		let bundlesURL = Bundle.main.url(forResource: name, withExtension: ext)
-		
-		if fileManager.fileExists(atPath: documentsURL.path) {
-			return documentsURL
-		}
-		
-		if let bundlesURL, fileManager.fileExists(atPath: bundlesURL.path) {
-			return bundlesURL
-		}
-		
-		return nil
-	}
-	
 	static func getLocalAddress() -> String? {
 		var address: String?
 		var ifaddr: UnsafeMutablePointer<ifaddrs>?

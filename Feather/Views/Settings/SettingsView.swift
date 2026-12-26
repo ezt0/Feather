@@ -31,7 +31,10 @@ struct SettingsView: View {
 		else {
 			return nil
 		}
-		return _certificates[_storedSelectedCert]
+		let certificate = _certificates[_storedSelectedCert]
+		return Storage.shared.isEnterpriseCertificate(certificate) == _enterpriseMode
+			? certificate
+			: nil
 	}
 
     
@@ -75,9 +78,12 @@ struct SettingsView: View {
 				}
 
 				NBSection(.localized("Signing Mode")) {
-					Toggle(.localized("Enterprise Certificates"), systemImage: "building.2", isOn: $_enterpriseMode)
+					Picker(.localized("Signing Type"), selection: $_enterpriseMode) {
+						Text(.localized("Developer Personal")).tag(false)
+						Text(.localized("Enterprise")).tag(true)
+					}
 				} footer: {
-					Text(.localized("When enabled, FeatherV2 labels this installation for locally stored enterprise P12 and provisioning certificates. Certificate files remain in the app documents and are not uploaded."))
+					Text(.localized("Choose the certificate type to use when signing. Switch this setting before selecting a matching certificate. Certificates remain on this device."))
 				}
                 
 				NBSection(.localized("Features")) {
@@ -165,18 +171,13 @@ extension SettingsView {
 		var configurationSection = "### App Configuration:\n"
 		
 		switch UserDefaults.standard.integer(forKey: "Feather.installationMethod") {
-		case 0: // Server
-			let serverMethod = UserDefaults.standard.integer(forKey: "Feather.serverMethod")
-			let ipFix = UserDefaults.standard.bool(forKey: "Feather.ipFix")
-			let serverType = (serverMethod == 0) ? "Fully Local" : "Semi Local"
-			configurationSection += "- Install method: `Server`\n"
-			configurationSection += "  - Server type: `\(serverType)`\n"
-			configurationSection += "  - IP Fix: `\(ipFix)`\n"
-		case 1: // idevice
+		case 0:
+			configurationSection += "- Install method: `Local HTTP server`\n"
+		case 1:
 			let pairingPath = HeartbeatManager.pairingFile()
 			let pairingExists = FileManager.default.fileExists(atPath: pairingPath)
 			let pairingStatus = pairingExists ? "`Present`" : "`Not Present`"
-			configurationSection += "- Install method: `idevice`\n"
+			configurationSection += "- Install method: `Local paired device`\n"
 			configurationSection += "  - Pairing file: \(pairingStatus)\n"
 		default:
 			configurationSection += "- Install method: `Unknown`\n"

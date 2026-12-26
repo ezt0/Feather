@@ -13,11 +13,14 @@ import OSLog
 @main
 struct FeatherApp: App {
 	@UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+	@Environment(\.scenePhase) private var _scenePhase
 	
 	let heartbeat = HeartbeatManager.shared
 	
 	@StateObject var downloadManager = DownloadManager.shared
 	let storage = Storage.shared
+	@State private var _didConfirmSource = false
+	@AppStorage("Feather.sourceDeclined") private var _declinedSource = false
 	
 	/// AppBank catalog is added once, on first launch. The flag keeps a
 	/// deleted source deleted: this is a default, not a requirement.
@@ -49,30 +52,66 @@ struct FeatherApp: App {
 	
 	var body: some Scene {
 		WindowGroup {
-			VStack {
-				DownloadHeaderView(downloadManager: downloadManager)
-					.transition(.move(edge: .top).combined(with: .opacity))
-				VariedTabbarView()
-					.environment(\.managedObjectContext, storage.context)
-					.onOpenURL(perform: _handleURL)
-					.transition(.move(edge: .top).combined(with: .opacity))
-			}
-			.animation(.smooth, value: downloadManager.manualDownloads.description)
-			.onReceive(NotificationCenter.default.publisher(for: .heartbeatInvalidHost)) { _ in
-				DispatchQueue.main.async {
-					UIAlertController.showAlertWithOk(
-						title: "InvalidHostID",
-						message: .localized("Your pairing file is invalid and is incompatible with your device, please import a valid pairing file.")
-					)
+			Group {
+				if _didConfirmSource {
+					VStack {
+						DownloadHeaderView(downloadManager: downloadManager)
+							.transition(.move(edge: .top).combined(with: .opacity))
+						VariedTabbarView()
+							.environment(\.managedObjectContext, storage.context)
+							.onOpenURL(perform: _handleURL)
+							.transition(.move(edge: .top).combined(with: .opacity))
+					}
+					.animation(.smooth, value: downloadManager.manualDownloads.description)
+					.onReceive(NotificationCenter.default.publisher(for: .heartbeatInvalidHost)) { _ in
+						DispatchQueue.main.async {
+							UIAlertController.showAlertWithOk(
+								title: "InvalidHostID",
+								message: .localized("Your pairing file is invalid and is incompatible with your device, please import a valid pairing file.")
+							)
+						}
+					}
+					.onAppear {
+						if let style = UIUserInterfaceStyle(rawValue: UserDefaults.standard.integer(forKey: "Feather.userInterfaceStyle")) {
+							UIApplication.topViewController()?.view.window?.overrideUserInterfaceStyle = style
+						}
+
+						UIApplication.topViewController()?.view.window?.tintColor = UIColor(Color(hex: UserDefaults.standard.string(forKey: "Feather.userTintColor") ?? "#848ef9"))
+					}
+				} else if _declinedSource {
+					VStack(spacing: 16) {
+						Image(systemName: "exclamationmark.shield.fill")
+							.font(.system(size: 48))
+						Text(.localized("Untrusted Software"))
+							.font(.title2.bold())
+						Text(.localized("Delete Feather and get it again from the ezt0/Feather GitHub repository."))
+							.multilineTextAlignment(.center)
+							.foregroundStyle(.secondary)
+					}
+					.padding()
+				} else {
+					VStack(spacing: 20) {
+						Image(systemName: "questionmark.shield")
+							.font(.system(size: 48))
+						Text(.localized("Did you get Feather From ezt0 Github Repo?"))
+							.font(.title2.bold())
+							.multilineTextAlignment(.center)
+						Button(.localized("Yes")) {
+							_didConfirmSource = true
+						}
+						.buttonStyle(.borderedProminent)
+						Button(.localized("No"), role: .destructive) {
+							_declinedSource = true
+						}
+						.buttonStyle(.bordered)
+					}
+					.padding()
 				}
 			}
-			// dear god help me
-			.onAppear {
-				if let style = UIUserInterfaceStyle(rawValue: UserDefaults.standard.integer(forKey: "Feather.userInterfaceStyle")) {
-					UIApplication.topViewController()?.view.window?.overrideUserInterfaceStyle = style
+			.onChange(of: _scenePhase) { phase in
+				if phase == .background {
+					_didConfirmSource = false
 				}
-				
-				UIApplication.topViewController()?.view.window?.tintColor = UIColor(Color(hex: UserDefaults.standard.string(forKey: "Feather.userTintColor") ?? "#848ef9"))
 			}
 		}
 	}

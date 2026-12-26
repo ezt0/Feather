@@ -13,6 +13,7 @@ import NimbleViews
 struct SigningView: View {
 	@Environment(\.dismiss) var dismiss
 	@StateObject private var _optionsManager = OptionsManager.shared
+	@AppStorage("Feather.enterpriseMode") private var _enterpriseMode: Bool = false
 	
 	@State private var _temporaryOptions: Options = OptionsManager.shared.options
 	@State private var _temporaryCertificate: Int
@@ -32,7 +33,10 @@ struct SigningView: View {
 	
 	private func _selectedCert() -> CertificatePair? {
 		guard certificates.indices.contains(_temporaryCertificate) else { return nil }
-		return certificates[_temporaryCertificate]
+		let certificate = certificates[_temporaryCertificate]
+		return Storage.shared.isEnterpriseCertificate(certificate) == _enterpriseMode
+			? certificate
+			: nil
 	}
 	
 	var app: AppInfoPresentable

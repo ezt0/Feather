@@ -13,8 +13,8 @@ import UIKit.UIGraphicsImageRenderer
 extension ServerInstaller {
 	var plistEndpoint: URL {
 		var comps = URLComponents()
-		comps.scheme = self.getServerMethod() == 1 ? "http" : "https"
-		comps.host = sni()
+		comps.scheme = "http"
+		comps.host = localAddress()
 		comps.path = "/\(id).plist"
 		comps.port = port
 		return comps.url!
@@ -22,8 +22,8 @@ extension ServerInstaller {
 
 	var payloadEndpoint: URL {
 		var comps = URLComponents()
-		comps.scheme = self.getServerMethod() == 1 ? "http" : "https"
-		comps.host = sni()
+		comps.scheme = "http"
+		comps.host = localAddress()
 		comps.path = "/\(id).ipa"
 		comps.port = port
 		return comps.url!
@@ -31,27 +31,15 @@ extension ServerInstaller {
 	
 	var pageEndpoint: URL {
 		var comps = URLComponents()
-		comps.scheme = self.getServerMethod() == 1 ? "http" : "https"
-		comps.host = sni()
+		comps.scheme = "http"
+		comps.host = localAddress()
 		comps.path = "/install"
 		comps.port = port
 		return comps.url!
 	}
 	
-	var externalServerLink: String {
-		let baseUrl = "https://api.palera.in/genPlist?bundleid=\(app.identifier!)&name=\(app.name!)&version=\(app.version!)&fetchurl=\(self.payloadEndpoint.absoluteString)"
-		let encodedBaseUrl = baseUrl.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)!
-		let finalEncodedUrl = encodedBaseUrl.addingPercentEncoding(withAllowedCharacters: .alphanumerics)!
-		
-		return finalEncodedUrl
-	}
-
 	var iTunesLink: String {
 		_iTunesLink(with: plistEndpoint.absoluteString)
-	}
-	
-	var iTunesLinkExternal: String {
-		_iTunesLink(with: externalServerLink)
 	}
 	
 	private func _iTunesLink(with url: String) -> String {
@@ -60,8 +48,8 @@ extension ServerInstaller {
 
 	var displayImageSmallEndpoint: URL {
 		var comps = URLComponents()
-		comps.scheme = "https"
-		comps.host = sni()
+		comps.scheme = "http"
+		comps.host = localAddress()
 		comps.path = "/app57x57.png"
 		comps.port = port
 		return comps.url!
@@ -69,8 +57,8 @@ extension ServerInstaller {
 
 	var displayImageLargeEndpoint: URL {
 		var comps = URLComponents()
-		comps.scheme = "https"
-		comps.host = sni()
+		comps.scheme = "http"
+		comps.host = localAddress()
 		comps.path = "/app512x512.png"
 		comps.port = port
 		return comps.url!
@@ -96,7 +84,7 @@ extension ServerInstaller {
 	var html: String {
 		"""
 		<html style="background-color: black;">
-		<script type="text/javascript">window.location="\(iTunesLinkExternal)"</script>
+		<script type="text/javascript">window.location="\(iTunesLink)"</script>
 		</html>
 		"""
 	}

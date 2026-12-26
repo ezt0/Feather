@@ -11,6 +11,7 @@ import NimbleViews
 // MARK: - View
 struct CertificatesView: View {
 	@AppStorage("feather.selectedCert") private var _storedSelectedCert: Int = 0
+	@AppStorage("Feather.enterpriseMode") private var _enterpriseMode: Bool = false
 	
 	@State private var _isAddingPresenting = false
 	@State private var _isRenamingPresenting = false
@@ -30,6 +31,15 @@ struct CertificatesView: View {
 	private var _selectedCertBinding: Binding<Int> {
 		_bindingSelectedCert ?? $_storedSelectedCert
 	}
+
+	private var _visibleCertificates: [(index: Int, certificate: CertificatePair)] {
+		_certificates.enumerated().compactMap { index, certificate in
+			guard Storage.shared.isEnterpriseCertificate(certificate) == _enterpriseMode else {
+				return nil
+			}
+			return (index, certificate)
+		}
+	}
 	
 	init(selectedCert: Binding<Int>? = nil) {
 		self._bindingSelectedCert = selectedCert
@@ -38,18 +48,18 @@ struct CertificatesView: View {
 	// MARK: Body
 	var body: some View {
 		NBGrid {
-			ForEach(Array(_certificates.enumerated()), id: \.element.uuid) { index, cert in
-				_cellButton(for: cert, at: index)
+			ForEach(_visibleCertificates, id: \.certificate.uuid) { entry in
+				_cellButton(for: entry.certificate, at: entry.index)
 			}
 		}
 		.navigationTitle(.localized("Certificates"))
 		.overlay {
-			if _certificates.isEmpty {
+			if _visibleCertificates.isEmpty {
 				if #available(iOS 17, *) {
 					ContentUnavailableView {
 						Label(.localized("No Certificates"), systemImage: "questionmark.folder.fill")
 					} description: {
-						Text(.localized("Get started signing by importing your first certificate."))
+						Text(.localized("No certificates match the selected signing type. Import a certificate or change Signing Type in Settings."))
 					} actions: {
 						Button {
 							_isAddingPresenting = true
