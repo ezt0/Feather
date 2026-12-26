@@ -4,6 +4,9 @@
 name: Build fork
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
