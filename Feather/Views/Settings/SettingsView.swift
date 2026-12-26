@@ -14,6 +14,7 @@ import IDeviceSwift
 // MARK: - View
 struct SettingsView: View {
 	@AppStorage("feather.selectedCert") private var _storedSelectedCert: Int = 0
+	@AppStorage("Feather.enterpriseMode") private var _enterpriseMode: Bool = false
 	@State private var _currentIcon: String? = UIApplication.shared.alternateIconName
 	
 	// MARK: Fetch
@@ -71,6 +72,12 @@ struct SettingsView: View {
                  
 				} footer: {
 					Text(.localized("Add and manage certificates used for signing applications."))
+				}
+
+				NBSection(.localized("Signing Mode")) {
+					Toggle(.localized("Enterprise Certificates"), systemImage: "building.2", isOn: $_enterpriseMode)
+				} footer: {
+					Text(.localized("When enabled, FeatherV2 labels this installation for locally stored enterprise P12 and provisioning certificates. Certificate files remain in the app documents and are not uploaded."))
 				}
                 
 				NBSection(.localized("Features")) {

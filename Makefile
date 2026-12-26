@@ -1,13 +1,15 @@
-NAME := Feather
+NAME := FeatherV2
 SCHEME := Feather
 PLATFORMS := iphoneos maccatalyst
 
 TMP := $(TMPDIR)/$(NAME)
 CERT_JSON_URL := https://backloop.dev/pack.json
 
-.PHONY: all clean deps $(PLATFORMS)
+.PHONY: all ipa clean deps $(PLATFORMS)
 
 all: $(PLATFORMS)
+
+ipa: iphoneos
 
 clean:
 	rm -rf $(TMP)
@@ -43,10 +45,10 @@ $(PLATFORMS): deps
 		ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES=NO
 
 	mkdir -p _build/Payload
-	cp -R _build/Applications/*.app _build/Payload/Feather.app
-	chmod -R 0755 _build/Payload/Feather.app
-	codesign --force --sign - --timestamp=none _build/Payload/Feather.app
-	cp deps/* _build/Payload/Feather.app/ || true
+	cp -R _build/Applications/*.app _build/Payload/FeatherV2.app
+	chmod -R 0755 _build/Payload/FeatherV2.app
+	codesign --force --sign - --timestamp=none _build/Payload/FeatherV2.app
+	cp deps/* _build/Payload/FeatherV2.app/ || true
 
 	mkdir -p packages
 

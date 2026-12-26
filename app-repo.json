@@ -1,15 +1,15 @@
 {
-  "name": "Feather Repository",
+  "name": "FeatherV2 Repository",
   "identifier": "kh.crysalis.feather-repo",
   "iconURL": "https://github.com/khcrysalis/Feather/blob/v1.x/iOS/Resources/Icons/Main/Mac@3x.png?raw=true",
   "website": "https://github.com/khcrysalis/Feather",
   "apps": [
     {
-      "name": "Feather",
-      "bundleIdentifier": "thewonderofyou.Feather",
+      "name": "FeatherV2",
+      "bundleIdentifier": "com.featherv2.app",
       "developerName": "Samara",
       "iconURL": "https://github.com/khcrysalis/Feather/blob/v1.x/iOS/Resources/Icons/Main/Mac@3x.png?raw=true",
-      "localizedDescription": "Feather is a free on-device iOS application manager/installer built with UIKit for quality.",
+      "localizedDescription": "FeatherV2 is a rebranded build of Feather for on-device iOS application management and installation.",
       "subtitle": "On-device signing application",
       "tintColor": "848ef9",
       "versions": [

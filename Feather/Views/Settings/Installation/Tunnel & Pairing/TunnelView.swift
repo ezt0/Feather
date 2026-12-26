@@ -57,6 +57,13 @@ struct TunnelView: View {
 			}
 			
 			NBSection(.localized("Help")) {
+				if #available(iOS 17.4, *) {
+					Button(.localized("Developer Mode"), systemImage: "hammer") {
+						UIApplication.open(URL(string: "App-prefs:Privacy&Security")!)
+					}
+					Text(.localized("On iOS 17.4 and later, enable Developer Mode under Settings > Privacy & Security if the pairing or installation workflow prompts you."))
+						.foregroundStyle(.secondary)
+				}
 				Button(.localized("Pairing File Guide"), systemImage: "questionmark.circle") {
 					UIApplication.open("https://github.com/claration/Impactor#pairing-file")
 				}
